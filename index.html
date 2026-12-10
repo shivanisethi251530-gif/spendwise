@@ -3,6 +3,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SPENDWISE: Spend Smarter. Understand Better.</title>
 <meta name="claude:search" content="SPENDWISE is a personal spending tracker and analytics dashboard in rupees. You set a monthly budget, log daily expenses or upload a bank CSV, and get pop-up alerts as you near the limit. A plain-English dashboard shows a daily allowance, a money health score, a spending style label, a what-if savings slider, charts, and a downloadable PDF report. Dark navy and teal fintech look. Similar to a budgeting app or expense manager.">
+<!-- ===== PWA setup (added): lets SPENDWISE be installed as an app in Chrome / Edge ===== -->
+<meta name="description" content="SPENDWISE: Spend Smarter. Understand Better. A private personal finance and expense analytics app. Your data stays in your browser.">
+<meta name="theme-color" content="#0b1b33">
+<meta name="application-name" content="SPENDWISE">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SPENDWISE">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<!-- ===== end PWA setup ===== -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -287,4 +297,14 @@ function ask(text){const t=(text||$('aq').value).toLowerCase();if(text)$('aq').v
  else a='I did not understand that. Could you rephrase it? I can answer about spending, categories, savings rate, comparisons, top expenses and budgets.';
  $('ans').innerHTML=`<div class="card" style="margin-top:12px"><small class="mut">You asked: ${esc(t)}</small><p style="margin:6px 0 0">${esc(a)}</p></div>`}
 $('pm').value=curM;$('qd').value=iso(today);tip();
-</script></body></html>
+</script>
+<!-- ===== PWA (added): registers the service worker so the app can install and work offline ===== -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('service-worker.js', { scope: './' })
+      .catch(function (err) { console.warn('SPENDWISE: service worker could not be registered.', err); });
+  });
+}
+</script>
+</body></html>
