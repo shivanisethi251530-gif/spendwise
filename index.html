@@ -4,7 +4,7 @@
 <title>SPENDWISE: Spend Smarter. Understand Better.</title>
 <meta name="claude:search" content="SPENDWISE is a personal spending tracker and analytics dashboard in rupees. You set a monthly budget, log daily expenses or upload a bank CSV, and get pop-up alerts as you near the limit. A plain-English dashboard shows a daily allowance, a money health score, a spending style label, a what-if savings slider, charts, and a downloadable PDF report. Dark navy and teal fintech look. Similar to a budgeting app or expense manager.">
 <!-- ===== PWA setup (added): lets SPENDWISE be installed as an app in Chrome / Edge ===== -->
-<meta name="description" content="SPENDWISE: Spend Smarter. Understand Better. A private personal finance and expense analytics app. Your data stays in your browser.">
+<meta name="description" content="SPENDWISE: Spend Smarter. Understand Better. A private personal finance and expense analytics app. Your data stays on your device; optional sign-in syncs it across your devices.">
 <meta name="theme-color" content="#0b1b33">
 <meta name="application-name" content="SPENDWISE">
 <meta name="mobile-web-app-capable" content="yes">
@@ -66,22 +66,38 @@ label.btn{position:relative;display:inline-block}
 #pop{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}#pop .pc{background:var(--card);border:2px solid var(--bad);border-radius:12px;padding:22px;max-width:400px}#pop p{margin:10px 0 16px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}#app.on{flex-direction:column}aside{width:100%;height:auto;flex-direction:row;overflow-x:auto;position:sticky;z-index:5;padding:8px}aside .logo{display:none}aside button{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== Cloud sync UI (added) ===== */
+#sw-chip{margin-top:auto;display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #1f3a62;border-radius:8px;font-size:12px;font-weight:600;color:#cfdcf0;cursor:pointer;background:#0f2340;user-select:none}
+.sw-dot{width:9px;height:9px;border-radius:50%;background:#8da2c0;flex:none;display:inline-block}
+[data-k=ok] .sw-dot{background:#2dd4bf}[data-k=sync] .sw-dot{background:#60a5fa;animation:swp 1s ease-in-out infinite}[data-k=pending] .sw-dot,[data-k=offline] .sw-dot{background:#fbbf24}[data-k=error] .sw-dot{background:#f87171}
+@keyframes swp{50%{opacity:.3}}
+.sw-badge{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-size:13px;font-weight:700}
+#sw-auth{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+.sw-box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:24px;width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;position:relative}
+.sw-box h2{font-size:22px}.sw-x{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--mut);font-size:26px;line-height:1;cursor:pointer;padding:4px 8px}
+.sw-f{margin:12px 0}.sw-f label{display:block;font-size:13px;font-weight:700;margin-bottom:4px;color:var(--mut)}.sw-f input{width:100%}
+.sw-pw{position:relative}.sw-pw input{padding-right:62px}.sw-eye{position:absolute;right:4px;top:3px;bottom:3px;background:none;border:0;color:var(--teal);font-weight:700;cursor:pointer;padding:0 10px}
+.sw-err{color:var(--bad);min-height:22px;font-size:14px;margin:6px 0 10px}
+.sw-alt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--mut)}
+.sw-link{background:none;border:0;color:var(--teal);cursor:pointer;padding:0;font-weight:700;font-size:inherit;text-decoration:underline}
+@media(max-width:760px){#sw-chip{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;z-index:8;box-shadow:0 2px 12px #0007;padding:6px 11px}}
+/* ===== end cloud sync UI ===== */
 </style></head><body>
 <div id="land"><div class="orb o1"></div><div class="orb o2"></div>
- <nav><span class="logo">SPEND<i>WISE</i></span><button class="btn ghost sm" onclick="enter()">Open app</button></nav>
+ <nav><span class="logo">SPEND<i>WISE</i></span><span style="display:flex;gap:8px"><button class="btn ghost sm" onclick="window.SWSync&&SWSync.openAuth('signin')">Sign in</button><button class="btn ghost sm" onclick="enter()">Open app</button></span></nav>
  <section class="hero"><div>
   <h1>Spend smarter. Understand better.</h1>
-  <p>SPENDWISE turns your transactions into clear answers: where the money goes, what changed since last month, and which purchases look out of pattern. Your data stays in this browser.</p>
+  <p>SPENDWISE turns your transactions into clear answers: where the money goes, what changed since last month, and which purchases look out of pattern. Your data stays on your device. Sign in only if you want it synced across your devices.</p>
   <div class="row"><button class="btn" onclick="enter()">Start tracking</button></div></div>
   <div class="prev"><small>Sample month</small><div style="display:flex;justify-content:space-between;margin:6px 0 12px"><div class="ringw s"><svg viewBox="0 0 120 120" class="ring s"><circle class="rb" cx="60" cy="60" r="52"/><circle class="rf" cx="60" cy="60" r="52" style="stroke:#2dd4bf;--off:225"/></svg><div class="rt"><b>31%</b></div></div><div><small>Dining vs last month</small><br><b>+22%</b></div><div><small>Flagged</small><br><b>2</b></div></div>
    <div style="height:150px;position:relative"><canvas id="pc"></canvas></div></div></section>
  <section class="feat"><div><h3>Dashboard with filters</h3><p>Income, expenses, savings rate and daily spend for any date range.</p></div><div><h3>Budgets with alerts</h3><p>Category budgets that warn you at 50, 75, 90 and 100 percent.</p></div><div><h3>Unusual-spend flags</h3><p>Z-score checks per category, each with a plain explanation.</p></div><div><h3>Ask your data</h3><p>An assistant that answers from your records, or asks you to rephrase.</p></div></section>
- <footer>SPENDWISE · Free and open · No account, no server, no tracking</footer>
+ <footer>SPENDWISE · Free and open · No account needed · Optional private sync across your devices · No tracking</footer>
 </div>
 
 <div id="app">
  <aside><div class="logo">SPEND<i>WISE</i></div>
-  <button data-v="plan" class="on">Monthly plan</button><button data-v="dash">Dashboard</button><button data-v="tx">Transactions</button><button data-v="bud">Budgets</button><button data-v="ins">Insights</button><button data-v="ask">Assistant</button><button data-v="rep">Reports</button><button data-v="set">Settings</button></aside>
+  <button data-v="plan" class="on">Monthly plan</button><button data-v="dash">Dashboard</button><button data-v="tx">Transactions</button><button data-v="bud">Budgets</button><button data-v="ins">Insights</button><button data-v="ask">Assistant</button><button data-v="rep">Reports</button><button data-v="set">Settings</button><button data-v="acc">Account</button><div id="sw-chip" role="button" tabindex="0" data-k="local" aria-live="polite"><span class="sw-dot"></span><span class="sw-t">Local only</span></div></aside>
  <main>
   <section class="view on" id="v-plan">
    <div class="top"><h2>Monthly plan</h2><input type="month" id="pm" onchange="render()" aria-label="Month"></div>
@@ -114,7 +130,8 @@ label.btn{position:relative;display:inline-block}
    <div class="row"><button class="btn ghost sm" onclick="ask('Which category costs me the most?')">Top category</button><button class="btn ghost sm" onclick="ask('What is my savings rate?')">Savings rate</button><button class="btn ghost sm" onclick="ask('Compare with last month')">Vs last month</button><button class="btn ghost sm" onclick="ask('What are my top 5 expenses?')">Top 5 expenses</button><button class="btn ghost sm" onclick="ask('Where am I overspending?')">Overspending</button></div><div id="ans"></div></div></section>
   <section class="view" id="v-rep"><div class="top"><h2>Reports</h2></div><div class="card"><div class="row"><select id="rm"></select><button class="btn" onclick="repCSV()">Download monthly report (CSV)</button><button class="btn" onclick="repPDF()">Download PDF report</button></div><div id="rp"></div></div></section>
   <section class="view" id="v-set"><div class="top"><h2>Settings</h2></div><div class="card">
-   <div class="row"><button class="btn ghost" onclick="backup()">Download backup</button><label class="btn ghost">Restore backup<input type="file" accept=".json,application/json" style="position:absolute;inset:0;width:100%;opacity:0;cursor:pointer" onchange="restore(this)"></label><button class="btn ghost" onclick="wipe(this)">Delete everything</button></div><p class="mut">Everything lives in this browser's storage and is never sent anywhere. Clearing browser data erases it, so export a CSV for backups.</p></div></section>
+   <div class="row"><button class="btn ghost" onclick="backup()">Download backup</button><label class="btn ghost">Restore backup<input type="file" accept=".json,application/json" style="position:absolute;inset:0;width:100%;opacity:0;cursor:pointer" onchange="restore(this)"></label><button class="btn ghost" onclick="wipe(this)">Delete everything</button></div><p class="mut">Everything lives in this browser's storage. If you sign in (Account page), it is also saved to your private cloud account so your devices stay in sync. Clearing browser data erases the copy on this device, so download a backup now and then.</p></div></section>
+   <section class="view" id="v-acc"><div class="top"><h2>Account</h2></div><div id="sw-acc"></div></section>
  </main>
 </div><div id="pop"></div><div id="toast"></div>
 <script>
@@ -123,7 +140,7 @@ const KW={"Groceries":["bigbasket","blinkit","zepto","dmart","grocery"],"Transpo
 const suggest=t=>{t=(t||'').toLowerCase();for(const c in KW)if(KW[c].some(k=>t.includes(k)))return c;return null};
 let S={tx:[],bud:{},seq:1},store=null,ch={},editing=null;
 try{store=window.localStorage;const r=store.getItem('spendwise-v1');if(r)S=JSON.parse(r)}catch(e){store=null}
-S.mb=S.mb||{};S.tx=S.tx.filter(t=>!t.demo);const save=()=>{try{store&&store.setItem('spendwise-v1',JSON.stringify(S))}catch(e){}};
+S.mb=S.mb||{};S.tx=S.tx.filter(t=>!t.demo);const save=()=>{try{window.SWSync&&SWSync.beforeSave()}catch(e){}try{store&&store.setItem('spendwise-v1',JSON.stringify(S))}catch(e){}try{window.SWSync&&SWSync.afterSave()}catch(e){}};
 const $=id=>document.getElementById(id),inr=v=>'₹'+Math.round(v).toLocaleString('en-IN'),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),mk=s=>s.slice(0,7);
 const today=new Date(),curM=mk(iso(today));const addM=(m,n)=>{const [y,mo]=m.split('-').map(Number),d=new Date(y,mo-1+n,1);return mk(iso(d))};
@@ -283,8 +300,8 @@ function loadDemo(quiet){if(S.tx.some(t=>t.demo)){toast('Demo data is already lo
  S.mb[curM]=70000;S.bud={"Food & Dining":9000,"Groceries":9000,"Shopping":8000,"Entertainment":3000,"Transportation":3500};save();render();if(!quiet)toast('Demo data loaded')}
 function clearDemo(){S.tx=S.tx.filter(t=>!t.demo);save();render();toast('Demo data removed')}
 function backup(){download('spendwise-backup.json',JSON.stringify(S))}
-function restore(inp){const f=inp.files[0];if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(!d||!Array.isArray(d.tx)||!d.tx.every(t=>t&&typeof t.amount==='number'&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)))throw 0;S={tx:d.tx,bud:d.bud||{},mb:d.mb||{},seq:d.seq||d.tx.reduce((m,t)=>Math.max(m,t.id||0),0)+1};save();render();toast('Backup restored: '+S.tx.length+' transactions')}catch(e){csvFail('That file is not a SPENDWISE backup.')}inp.value=''})}
-function wipe(b){if(!wipe.s){wipe.s=1;b.textContent='Press again to delete everything';setTimeout(()=>{wipe.s=0;b.textContent='Delete everything'},4000);return}S={tx:[],bud:{},mb:{},seq:1};save();wipe.s=0;b.textContent='Delete everything';render();toast('All data deleted')}
+function restore(inp){const f=inp.files[0];if(!f)return;if(window.SWSync&&SWSync.isLinked()){if(!confirm('Restoring a backup replaces your data on ALL your signed-in devices. A backup of your current data will be downloaded first. Continue?')){inp.value='';return}backup()}f.text().then(x=>{try{const d=JSON.parse(x);if(!d||!Array.isArray(d.tx)||!d.tx.every(t=>t&&typeof t.amount==='number'&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)))throw 0;S={tx:d.tx,bud:d.bud||{},mb:d.mb||{},seq:d.seq||d.tx.reduce((m,t)=>Math.max(m,t.id||0),0)+1};save();render();toast('Backup restored: '+S.tx.length+' transactions')}catch(e){csvFail('That file is not a SPENDWISE backup.')}inp.value=''})}
+function wipe(b){if(!wipe.s){wipe.s=1;b.textContent='Press again to delete everything'+(window.SWSync&&SWSync.isLinked()?' (on ALL your devices)':'');setTimeout(()=>{wipe.s=0;b.textContent='Delete everything'},4000);return}if(window.SWSync&&SWSync.isLinked())backup();S={tx:[],bud:{},mb:{},seq:1};save();wipe.s=0;b.textContent='Delete everything';render();toast('All data deleted')}
 function ask(text){const t=(text||$('aq').value).toLowerCase();if(text)$('aq').value=text;const E=S.tx.filter(x=>x.type==='expense');let a;
  if(!E.length)a='You have no expenses yet. Add some first.';
  else if(/how much.*spen|total spen/.test(t))a=`You spent ${inr(monthExp(curM))} this month.`;
@@ -298,6 +315,11 @@ function ask(text){const t=(text||$('aq').value).toLowerCase();if(text)$('aq').v
  $('ans').innerHTML=`<div class="card" style="margin-top:12px"><small class="mut">You asked: ${esc(t)}</small><p style="margin:6px 0 0">${esc(a)}</p></div>`}
 $('pm').value=curM;$('qd').value=iso(today);tip();
 </script>
+<!-- ===== Cloud sync (added) ===== -->
+<script src="supabase-config.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="sync.js"></script>
+
 <!-- ===== PWA (added): registers the service worker so the app can install and work offline ===== -->
 <script>
 if ('serviceWorker' in navigator) {

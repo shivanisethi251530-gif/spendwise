@@ -15,13 +15,15 @@
      shows a small friendly "You are offline" page.
 
    What it never does
+   - It never touches or caches Supabase traffic (sign-in and your synced data go
+     straight to the network, never through this cache).
    - It never touches localStorage. Your expenses, budgets and settings live in
      the browser's localStorage, which a service worker cannot even read.
    - It never saves anything except the fixed list of files below. CSV files,
      backups, PDF reports and any other request are left completely alone.
    ========================================================================== */
 
-const VERSION = 'v1'; // change to v2, v3... only if you want to force-clear old saved files
+const VERSION = 'v2'; // change to v2, v3... only if you want to force-clear old saved files
 const SHELL_CACHE = 'spendwise-shell-' + VERSION;
 const CDN_CACHE = 'spendwise-cdn-' + VERSION;
 
@@ -36,7 +38,10 @@ const SHELL_FILES = [
   INDEX_URL,
   toUrl('manifest.json'),
   toUrl('icons/icon-192.png'),
-  toUrl('icons/icon-512.png')
+  toUrl('icons/icon-512.png'),
+  toUrl('sync.js'),               // cloud sync engine
+  toUrl('supabase-config.js'),    // your public Supabase URL + publishable key
+  toUrl('lib/supabase.js')        // Supabase browser library (self-hosted, pinned version)
 ];
 
 // Libraries that index.html loads from the internet (same links as in index.html).
